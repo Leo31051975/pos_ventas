@@ -1,0 +1,30 @@
+# ============================================================
+# Frontend VentasPOS — React dev server con hot reload
+# ============================================================
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copiar package.json (obligatorio) + yarn.lock si existe
+# El asterisco evita que el build falle si yarn.lock no está presente
+COPY frontend/package.json frontend/yarn.lock* ./
+
+# yarn install funciona con o sin lockfile.
+# Si hay lockfile, lo respeta; si no, lo genera (puede tardar más la primera vez).
+RUN yarn install --network-timeout 600000
+
+# Copiar el resto del código fuente
+COPY frontend/ ./
+
+# El valor de REACT_APP_BACKEND_URL se inyecta en tiempo de build
+# vía ARG/ENV desde docker-compose.yml.
+ARG REACT_APP_BACKEND_URL=http://localhost:8080
+ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
+ENV WDS_SOCKET_PORT=0
+ENV HOST=0.0.0.0
+ENV PORT=3000
+ENV CI=true
+
+EXPOSE 3000
+
+CMD ["yarn", "start"]

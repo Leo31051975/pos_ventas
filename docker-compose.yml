@@ -1,0 +1,108 @@
+# ============================================================
+# VentasPOS — Stack Docker equivalente a XAMPP
+#
+# XAMPP = Apache + MariaDB + PHP. Este compose levanta exactamente
+# eso en contenedores, listo para correr en cualquier sistema con
+# Docker (Windows/Mac/Linux) sin instalar XAMPP nativamente.
+#
+# Uso:
+#   docker compose up -d            # primera vez tarda 2-4 min (build)
+#   docker compose logs -f frontend # ver logs en vivo
+#   docker compose down             # detener (conserva datos MariaDB)
+#   docker compose down -v          # detener y BORRAR datos MariaDB
+# ============================================================
+
+services:
+  # --------------- MariaDB (la base que XAMPP usa) ---------------
+  mariadb:
+    image: mariadb:10.11
+    container_name: ventaspos-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ventaspos_root
+      MARIADB_DATABASE: ventaspos
+      MARIADB_USER: ventaspos
+      MARIADB_PASSWORD: ventaspos_pwd
+      TZ: America/Mexico_City
+    ports:
+      - "3307:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      # Los archivos .sql se ejecutan en orden alfabético la PRIMERA vez
+      # que arranca el contenedor (mientras el volumen esté vacío).
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # --------------- phpMyAdmin (UI web equivalente al de XAMPP) ---------------
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: ventaspos-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: ventaspos_root
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "8081:80"
+
+  # --------------- Backend PHP 8.2 + Apache (igual al de XAMPP) ---------------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ventaspos-backend
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: "3306"
+      DB_NAME: ventaspos
+      DB_USER: root
+      DB_PASSWORD: ventaspos_root
+      JWT_SECRET: "cambiame-en-produccion-con-openssl-rand-hex-64-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ADMIN_EMAIL: admin@ventaspos.com
+      ADMIN_PASSWORD: Admin123!
+      FRONTEND_URL: http://localhost:3000
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: "Lax"
+    ports:
+      - "8080:80"
+
+  # --------------- Frontend React ---------------
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        REACT_APP_BACKEND_URL: http://localhost:8080
+    container_name: ventaspos-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      REACT_APP_BACKEND_URL: http://localhost:8080
+      WDS_SOCKET_PORT: "0"
+      CHOKIDAR_USEPOLLING: "true"
+      HOST: 0.0.0.0
+      PORT: "3000"
+
+volumes:
+  mariadb_data:

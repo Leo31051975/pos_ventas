@@ -1,0 +1,28 @@
+# ============================================================
+# VentasPOS — Caddyfile (SSL automático + reverse proxy)
+# ============================================================
+# Caddy obtiene SSL automáticamente de Let's Encrypt.
+# ============================================================
+# Uso con docker-compose.prod.yml:
+#   Caddy maneja SSL y redirige tráfico a los contenedores.
+#
+# Para desarrollo local, Caddy no es necesario (usa compose.yml).
+# Para producción, configura DOMAIN en .env y descomenta la
+# sección de producción abajo.
+# ============================================================
+
+# La variable {env.DOMAIN} se lee de la variable de entorno del
+# contenedor, que a su vez viene del .env via docker-compose.prod.yml
+{$DOMAIN:localhost} {
+    # Redirigir HTTP a HTTPS (Caddy lo hace automático con tls)
+
+    # API backend: /api/* → backend:80
+    handle_path /api/* {
+        reverse_proxy backend:80
+    }
+
+    # Frontend SPA: todo lo demás → frontend:3000
+    handle {
+        reverse_proxy frontend:3000
+    }
+}

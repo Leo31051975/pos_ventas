@@ -1,0 +1,99 @@
+# ============================================================
+# VentasPOS — Producción (VPS con Caddy + SSL)
+# ============================================================
+# Uso:
+#   docker compose -f docker-compose.prod.yml up -d
+#   docker compose -f docker-compose.prod.yml logs -f
+#   docker compose -f docker-compose.prod.yml down
+#
+# Requiere archivo .env con:
+#   DOMAIN=ventas.midominio.com
+#   JWT_SECRET=<openssl rand -hex 64>
+#   DB_ROOT_PASSWORD=<password seguro>
+#   DB_PASSWORD=<password seguro>
+#   ADMIN_EMAIL=admin@midominio.com
+#   ADMIN_PASSWORD=<password seguro>
+# ============================================================
+
+services:
+  mariadb:
+    image: mariadb:10.11
+    container_name: ventaspos-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ventaspos
+      MARIADB_USER: ventaspos
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Mexico_City
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ventaspos-backend
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: "3306"
+      DB_NAME: ventaspos
+      DB_USER: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      FRONTEND_URL: https://${DOMAIN}
+      COOKIE_SECURE: "true"
+      COOKIE_SAMESITE: "Strict"
+    expose:
+      - "80"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend.prod
+      args:
+        REACT_APP_BACKEND_URL: https://${DOMAIN}/api
+    container_name: ventaspos-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    container_name: ventaspos-caddy
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  mariadb_data:
+  caddy_data:
+  caddy_config:

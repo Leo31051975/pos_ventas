@@ -1,0 +1,39 @@
+# ============================================================
+# Backend VentasPOS — PHP 8.2 + Apache
+# ============================================================
+FROM php:8.2-apache
+
+# Extensiones PHP necesarias
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libcurl4-openssl-dev \
+        libonig-dev \
+        zlib1g-dev \
+    && docker-php-ext-install pdo_mysql mbstring \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+
+# Apache DocumentRoot → backend/public + permitir .htaccess
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+      /etc/apache2/sites-available/*.conf \
+      /etc/apache2/apache2.conf \
+      /etc/apache2/conf-available/*.conf \
+ && printf '%s\n' \
+      '<Directory ${APACHE_DOCUMENT_ROOT}>' \
+      '    Options Indexes FollowSymLinks' \
+      '    AllowOverride All' \
+      '    Require all granted' \
+      '</Directory>' \
+      > /etc/apache2/conf-available/ventaspos-override.conf \
+ && a2enconf ventaspos-override
+
+# Copiar el backend
+COPY backend/ /var/www/html/
+
+# Crear config.php a partir de config.example.php (usa env vars)
+RUN cp /var/www/html/config.example.php /var/www/html/config.php
+
+# Permisos
+RUN chown -R www-data:www-data /var/www/html
+
+EXPOSE 80

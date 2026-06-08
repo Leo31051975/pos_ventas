@@ -1,0 +1,56 @@
+.App { min-height: 100vh; }
+
+/* Sidebar nav active link */
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: hsl(var(--foreground));
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.15s, color 0.15s;
+  opacity: 0.75;
+}
+.nav-link:hover {
+  background: hsl(var(--secondary));
+  opacity: 1;
+}
+.nav-link.active {
+  background: #0047FF;
+  color: #fff;
+  opacity: 1;
+}
+.dark .nav-link.active { background: #1d57ff; }
+.nav-link.active svg { color: #fff; }
+
+/* POS scan input pulse */
+@keyframes pulse-blue {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,71,255,0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(0,71,255,0.0); }
+}
+.scan-input:focus { animation: pulse-blue 1.6s infinite; }
+
+/* Dense data tables */
+.data-table th {
+  font-family: 'Chivo', system-ui, sans-serif;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: hsl(var(--muted-foreground));
+  font-weight: 700;
+}
+.data-table td.num, .data-table th.num {
+  font-family: 'IBM Plex Mono', monospace;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Login background overlay */
+.login-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,71,255,0.85) 0%, rgba(9,9,11,0.92) 100%);
+}

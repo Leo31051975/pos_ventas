@@ -1,0 +1,14 @@
+# Archivos a excluir del build context de Docker
+frontend/node_modules
+frontend/build
+frontend/.env
+frontend/.env.local
+frontend/yarn-error.log
+frontend/npm-debug.log
+backend/config.php
+backend/*.log
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store

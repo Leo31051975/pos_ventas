@@ -1,0 +1,39 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ventaspos-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: host.docker.internal
+      DB_PORT: "3306"
+      DB_NAME: ventaspos
+      DB_USER: ventas_user
+      DB_PASSWORD: V3nt4s_P4ss!
+      JWT_SECRET: "cambiame-en-produccion-con-openssl-rand-hex-64-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ADMIN_EMAIL: admin@ventaspos.com
+      ADMIN_PASSWORD: Admin123!
+      FRONTEND_URL: http://localhost:3000
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: "Lax"
+    ports:
+      - "8080:80"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        REACT_APP_BACKEND_URL: http://localhost:8080
+    container_name: ventaspos-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_BACKEND_URL: http://localhost:8080
+      WDS_SOCKET_PORT: "0"
+      HOST: 0.0.0.0
+      PORT: "3000"

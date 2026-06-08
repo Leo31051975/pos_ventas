@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Chivo:wght@400;500;600;700;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 6% 96%;
+    --foreground: 240 10% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 224 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 10% 4%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 10% 4%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 224 100% 50%;
+    --radius: 0.375rem;
+  }
+
+  .dark {
+    --background: 240 8% 8%;
+    --foreground: 0 0% 96%;
+    --card: 240 6% 12%;
+    --card-foreground: 0 0% 96%;
+    --popover: 240 6% 12%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 224 100% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 16%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 240 5% 16%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 5% 18%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5% 22%;
+    --input: 240 5% 22%;
+    --ring: 224 100% 60%;
+  }
+}
+
+* { border-color: hsl(var(--border)); }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: 'Chivo', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-mono, code, pre, kbd {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.overline {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: hsl(var(--muted-foreground));
+}
+
+::selection {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+
+#qr-reader video { border-radius: 6px; }
+#qr-reader__dashboard_section_csr button {
+  background: #0047FF !important;
+  color: white !important;
+  border: none !important;
+  padding: 6px 12px !important;
+  border-radius: 4px !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 0.85rem !important;
+}
+
+/* Print styles for thermal 80mm */
+@media print {
+  body { background: white !important; }
+  .no-print { display: none !important; }
+}
+
+/* ===== Dark mode global overrides for hardcoded zinc utility classes ===== */
+.dark .bg-white { background-color: hsl(var(--card)) !important; }
+.dark .bg-zinc-50,
+.dark .bg-zinc-50\/50 { background-color: hsl(var(--secondary)) !important; }
+.dark .bg-zinc-100 { background-color: hsl(var(--muted)) !important; }
+.dark .border-zinc-200 { border-color: hsl(var(--border)) !important; }
+.dark .border-zinc-100 { border-color: hsl(var(--border)) !important; }
+.dark .text-zinc-500,
+.dark .text-zinc-400,
+.dark .text-zinc-600,
+.dark .text-zinc-700 { color: hsl(var(--muted-foreground)) !important; }
+.dark .text-zinc-900 { color: hsl(var(--foreground)) !important; }
+.dark .hover\:bg-zinc-50:hover,
+.dark .hover\:bg-zinc-50\/50:hover { background-color: hsl(var(--secondary)) !important; }
+.dark .hover\:border-\[\#0047FF\]:hover { border-color: #1d57ff !important; }
+.dark .hover\:bg-blue-50\/40:hover { background-color: rgba(29,87,255,0.12) !important; }
+.dark .bg-blue-100 { background-color: rgba(29,87,255,0.18) !important; }
+.dark .text-\[\#0047FF\] { color: #6f9cff !important; }
+.dark .bg-\[\#0047FF\] { background-color: #1d57ff !important; }
+.dark .hover\:bg-\[\#0035CC\]:hover { background-color: #2a64ff !important; }
+.dark .bg-red-50 { background-color: rgba(239,68,68,0.12) !important; }
+.dark .border-red-200 { border-color: rgba(239,68,68,0.4) !important; }
+.dark .bg-green-100 { background-color: rgba(16,185,129,0.18) !important; }
+.dark .text-green-800 { color: #6ee7b7 !important; }
+.dark .bg-purple-100 { background-color: rgba(147,51,234,0.18) !important; }
+.dark .text-purple-800 { color: #d8b4fe !important; }
+.dark .bg-emerald-100 { background-color: rgba(16,185,129,0.18) !important; }
+.dark .text-emerald-800 { color: #6ee7b7 !important; }
+
+/* Ticket preview always renders on white paper-like background regardless of theme */
+.dialog-ticket .ticket-paper { background: #ffffff !important; color: #000 !important; }
+
